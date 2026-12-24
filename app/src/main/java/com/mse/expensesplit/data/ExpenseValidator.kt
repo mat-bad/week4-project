@@ -14,5 +14,15 @@ object ExpenseValidator {
         payerId: String?,
         participantIds: List<String>,
         members: List<Member>
-    ): ExpenseErrors = ExpenseErrors() // stub: no rules yet
+    ): ExpenseErrors {
+        val amount = amountText.toLongOrNull()
+        return ExpenseErrors(
+            amount = when {
+                amountText.isBlank() -> "Enter an amount."
+                amount == null -> "Enter a whole number of tomans."
+                amount <= 0 -> "The amount must be more than zero."
+                else -> null
+            }
+        )
+    }
 }
