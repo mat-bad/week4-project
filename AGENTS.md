@@ -14,6 +14,10 @@ ExpenseSplit is a Kotlin Android app built with Jetpack Compose and Material 3. 
 
 Keep `data/SettlementCalculator.kt`, `ui/components/Buttons.kt`, `ui/components/Inputs.kt`, and all files in `ui/theme/` unchanged. Compose the provided APIs in the screen code.
 
+## Test rules
+
+Do not modify, delete or @Ignore any file under `src/test` or `src/androidTest` unless I explicitly ask. Never weaken an assertion. After a code change, run `./gradlew :app:testDebugUnitTest` and report the real output.
+
 ## Verification
 
 Run these commands from the repository root.
