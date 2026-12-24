@@ -15,6 +15,7 @@ object ExpenseValidator {
         participantIds: List<String>,
         members: List<Member>
     ): ExpenseErrors {
+        val memberIds = members.map { it.id }.toSet()
         val amount = amountText.toLongOrNull()
         return ExpenseErrors(
             amount = when {
@@ -22,7 +23,8 @@ object ExpenseValidator {
                 amount == null -> "Enter a whole number of tomans."
                 amount <= 0 -> "The amount must be more than zero."
                 else -> null
-            }
+            },
+            participants = if (participantIds.none { it in memberIds }) "Choose at least one participant." else null
         )
     }
 }
