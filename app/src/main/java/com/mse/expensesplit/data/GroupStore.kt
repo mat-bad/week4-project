@@ -23,6 +23,10 @@ object GroupStore {
 
     fun allGroups(): List<Group> = groups
 
+    fun reset() {
+        groups.clear()
+    }
+
     fun groupById(id: String): Group? = groups.firstOrNull { it.id == id }
 
     fun createGroup(name: String): Group {
