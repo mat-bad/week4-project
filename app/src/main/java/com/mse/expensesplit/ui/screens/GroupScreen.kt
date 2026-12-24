@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import com.mse.expensesplit.data.Expense
+import com.mse.expensesplit.data.ExpenseErrors
+import com.mse.expensesplit.data.ExpenseValidator
 import com.mse.expensesplit.data.Group
 import com.mse.expensesplit.data.GroupStore
 import com.mse.expensesplit.data.Member
@@ -65,18 +67,12 @@ fun validateExpenseForm(
     participantIds: Set<String>,
     members: List<Member>
 ): ExpenseFormErrors {
-    val memberIds = members.map { it.id }.toSet()
-    val amount = amountText.toLongOrNull()
+    val errors = ExpenseValidator.validate(title, amountText, payerId, participantIds.toList(), members)
     return ExpenseFormErrors(
-        title = if (title.isBlank()) "Enter a title." else null,
-        amount = when {
-            amountText.isBlank() -> "Enter an amount."
-            amount == null -> "Enter a whole number of tomans."
-            amount <= 0 -> "The amount must be more than zero."
-            else -> null
-        },
-        payer = if (payerId == null || payerId !in memberIds) "Choose who paid." else null,
-        participants = if (participantIds.none { it in memberIds }) "Choose at least one participant." else null
+        title = errors.title,
+        amount = errors.amount,
+        payer = errors.payer,
+        participants = errors.participants
     )
 }
 
@@ -172,7 +168,7 @@ private fun ExpenseForm(group: Group) {
     var amountText by rememberSaveable(group.id) { mutableStateOf("") }
     var payerId by rememberSaveable(group.id) { mutableStateOf<String?>(null) }
     var participantIds by remember(group.id) { mutableStateOf(setOf<String>()) }
-    var errors by remember(group.id) { mutableStateOf(ExpenseFormErrors()) }
+    var errors by remember(group.id) { mutableStateOf(ExpenseErrors()) }
 
     Text("Add expense", style = MaterialTheme.typography.titleMedium)
     TextInput(
@@ -231,7 +227,13 @@ private fun ExpenseForm(group: Group) {
     PrimaryButton(
         text = "Save expense",
         onClick = {
-            val result = validateExpenseForm(title, amountText, payerId, participantIds, group.members)
+            val result = ExpenseValidator.validate(
+                title = title,
+                amountText = amountText,
+                payerId = payerId,
+                participantIds = participantIds.toList(),
+                members = group.members
+            )
             errors = result
             if (result.isValid) {
                 GroupStore.addExpense(
