@@ -282,6 +282,13 @@ private fun ReceiptSection(group: Group) {
                 "Paid by ${nameOf(expense.paidById)} · shared by ${expense.participantIds.joinToString("، ") { nameOf(it) }}",
                 style = MaterialTheme.typography.bodyMedium
             )
+            SecondaryButton(
+                text = "Remove",
+                onClick = { GroupStore.removeExpense(group.id, expense.id) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("removeExpense_${expense.id}")
+            )
         }
     }
 
